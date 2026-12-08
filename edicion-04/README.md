@@ -1,5 +1,7 @@
 # Laboratorio de la edición 4 · Cambios del clúster en Grafana
 
+> 🇬🇧 English version: [README.en.md](README.en.md)
+
 «Kubernetes sin drama», edición 4. Montado y probado el 15 de octubre de 2026 en
 el clúster kind `kind-kubebolt-dev`, que ya tenía Argo CD. Toda la suite es OSS
 autoinstalada con Helm; no se usa Grafana Cloud.
@@ -273,7 +275,7 @@ Todo lo que no funcionó a la primera, en el orden en que apareció.
    todos los pods. Lección: con varios clústeres kind levantados, un reinicio de
    Docker puede barajar las IPs de los nodos.
 
-### Paso 1 · Prometheus y Grafana
+### Prometheus y Grafana
 
 2. **Ya había un kube-prometheus-stack (84.5.0, sin Grafana).** Se reutilizó y
    se actualizó a 92.8.0: ocho versiones mayores de salto. Helm no actualiza
@@ -323,7 +325,7 @@ Todo lo que no funcionó a la primera, en el orden en que apareció.
    vivo crece con más dashboards o usuarios, vigila
    `go_memstats_heap_inuse_bytes` frente a `go_gc_gomemlimit_bytes`.
 
-### Paso 2 · Loki
+### Loki
 
 8. **El chart 7.3.0 dice Loki 3.6.12, pero despliega la imagen `grafana/loki:3.6.11`.**
    Se anota la imagen real.
@@ -334,7 +336,7 @@ Todo lo que no funcionó a la primera, en el orden en que apareció.
 11. **La imagen de Loki es distroless** (no tiene `sh` ni `du`): el tamaño se
     mide desde el nodo kind (`docker exec <nodo> du -sh /var/local-path-provisioner/<pv>`).
 
-### Paso 3 · Alloy
+### Alloy
 
 12. **El RBAC ya estaba bien.** El ClusterRole por defecto del chart incluye
     `get/list/watch` sobre `events`; no hubo errores de permisos.
@@ -352,7 +354,7 @@ Todo lo que no funcionó a la primera, en el orden en que apareció.
 16. Los timestamps de los eventos tienen precisión de segundo: muchos eventos de
     un mismo rollout comparten marca de tiempo.
 
-### Paso 4 · Anotaciones de Argo CD
+### Anotaciones de Argo CD
 
 17. **«API key» en la documentación de Argo CD, token de cuenta de servicio en
     Grafana.** Grafana ya no tiene API keys (desde 11.6). El campo sigue
@@ -369,12 +371,12 @@ Todo lo que no funcionó a la primera, en el orden en que apareció.
 21. **Forzar una sync no crea anotación.** El trigger `on-sync-succeeded` del
     catálogo tiene `oncePer: app.status.operationState.syncResult.revision`.
     Una sync forzada sobre el mismo commit registra `already sent` y no
-    notifica. Para ver la anotación hace falta un **commit nuevo**: el paso 6 es
+    notifica. Para ver la anotación hace falta un **commit nuevo**: el paso 8 es
     la prueba real, no el `argocd app sync`.
 22. Las anotaciones se crean a nivel de organización (`dashboardUID: ""`): el
     dashboard las encuentra por tag, no por dashboard.
 
-### Paso 5 · Dashboard
+### Dashboard
 
 23. **La app de demo no expone métricas HTTP** y su contenedor se llama `app`,
     no `store-backend`. El panel usa la CPU de sus pods.
